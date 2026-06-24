@@ -1,0 +1,21 @@
+{
+  "name": "odoo-microservice",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "description": "Standalone Odoo JSON-RPC microservice — register your Odoo instance, get an API key, use it in any project.",
+  "scripts": {
+    "start": "node index.js",
+    "dev":   "node --watch index.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "uuid": "^14.0.1"
+  }
+}
