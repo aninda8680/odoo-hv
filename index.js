@@ -33,6 +33,33 @@ app.get('/ping', async (req, res) => {
   }
 });
 
+// ── Admin page (serves the HTML) — no auth needed to VIEW the page ────────────
+app.get('/admin', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'admin.html'));
+});
+
+// POST /admin/key — verifies ADMIN_PASSWORD, returns API_KEY ──────────────────
+app.post('/admin/key', (req, res) => {
+  const { password } = req.body;
+  const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+
+  if (!ADMIN_PASSWORD) {
+    return res.status(500).json({ success: false, error: 'ADMIN_PASSWORD is not set on the server.' });
+  }
+  if (!password) {
+    return res.status(400).json({ success: false, error: 'password is required.' });
+  }
+  if (password !== ADMIN_PASSWORD) {
+    return res.status(403).json({ success: false, error: 'Wrong password.' });
+  }
+
+  return res.json({
+    success: true,
+    apiKey: process.env.API_KEY,
+    serviceUrl: `${req.protocol}://${req.get('host')}`,
+  });
+});
+
 // ── Fallback ──────────────────────────────────────────────────────────────────
 app.get('/{*path}', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
@@ -42,6 +69,7 @@ app.get('/{*path}', (req, res) => {
 app.listen(PORT, () => {
   console.log(`\n🟢 Odoo Microservice  →  http://localhost:${PORT}`);
   console.log(`   Docs page          →  GET  /`);
+  console.log(`   Admin (get key)    →  GET  /admin`);
   console.log(`   Connection test    →  GET  /ping`);
   console.log(`   Health             →  GET  /health`);
   console.log(`   List users         →  GET  /api/odoo/users?limit=10&offset=0`);

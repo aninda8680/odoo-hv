@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Odoo Microservice — Get API Key</title>
+  <meta name="description" content="Internal access page for Harit Vikas team members to retrieve the Odoo microservice API key." />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #0b0f1a;
+      --surface: #111827;
+      --border:  #1f2d45;
+      --accent:  #6c63ff;
+      --accent2: #a78bfa;
+      --green:   #22c55e;
+      --red:     #f87171;
+      --text:    #e2e8f0;
+      --muted:   #64748b;
+      --code-bg: #0f172a;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.5rem;
+      background-image:
+        radial-gradient(ellipse 70% 50% at 50% -10%, rgba(108,99,255,.18), transparent),
+        radial-gradient(ellipse 50% 40% at 90% 110%, rgba(167,139,250,.10), transparent);
+    }
+
+    /* ── Logo / header ──────────────────────────── */
+    .brand {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .brand-icon {
+      width: 52px; height: 52px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+      margin: 0 auto 1rem;
+      box-shadow: 0 8px 24px rgba(108,99,255,.35);
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #fff 40%, var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: .3rem;
+    }
+
+    .brand p {
+      font-size: .82rem;
+      color: var(--muted);
+    }
+
+    /* ── Card ───────────────────────────────────── */
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(108,99,255,.05) 0%, transparent 55%);
+      pointer-events: none;
+    }
+
+    /* ── Form ───────────────────────────────────── */
+    #login-view, #key-view { transition: opacity .25s; }
+
+    label {
+      display: block;
+      font-size: .75rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      margin-bottom: .45rem;
+    }
+
+    .input-wrap {
+      position: relative;
+      margin-bottom: 1.4rem;
+    }
+
+    input[type="password"],
+    input[type="text"] {
+      width: 100%;
+      background: var(--code-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: .95rem;
+      padding: .8rem 3rem .8rem 1rem;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(108,99,255,.15);
+    }
+
+    input::placeholder { color: var(--muted); opacity: .5; }
+
+    .eye-btn {
+      position: absolute;
+      right: .9rem; top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 1rem;
+      padding: .2rem;
+      line-height: 1;
+    }
+
+    .eye-btn:hover { color: var(--accent2); }
+
+    /* ── Button ─────────────────────────────────── */
+    .btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      font-family: inherit;
+      font-size: .95rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      padding: .85rem;
+      cursor: pointer;
+      box-shadow: 0 4px 18px rgba(108,99,255,.35);
+      transition: opacity .2s, transform .15s, box-shadow .2s;
+    }
+
+    .btn:hover   { opacity: .9; transform: translateY(-1px); box-shadow: 0 6px 26px rgba(108,99,255,.45); }
+    .btn:active  { transform: translateY(0); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .65s linear infinite;
+      display: none;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Error ──────────────────────────────────── */
+    .error {
+      display: none;
+      background: rgba(248,113,113,.1);
+      border: 1px solid rgba(248,113,113,.3);
+      color: var(--red);
+      border-radius: 9px;
+      padding: .75rem 1rem;
+      font-size: .82rem;
+      margin-bottom: 1.2rem;
+      text-align: center;
+    }
+
+    /* ── Key view ───────────────────────────────── */
+    #key-view { display: none; }
+
+    .success-banner {
+      display: flex;
+      align-items: center;
+      gap: .7rem;
+      background: rgba(34,197,94,.1);
+      border: 1px solid rgba(34,197,94,.25);
+      color: var(--green);
+      border-radius: 10px;
+      padding: .85rem 1rem;
+      font-size: .85rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .field-label {
+      font-size: .72rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      margin-bottom: .45rem;
+    }
+
+    .key-box {
+      background: var(--code-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: .85rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .key-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .78rem;
+      color: var(--accent2);
+      word-break: break-all;
+      flex: 1;
+    }
+
+    .copy-btn {
+      background: var(--border);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: .72rem;
+      font-weight: 600;
+      padding: .35rem .75rem;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all .18s;
+    }
+
+    .copy-btn:hover { border-color: var(--accent); color: var(--accent2); }
+    .copy-btn.ok    { border-color: var(--green); color: var(--green); }
+
+    .url-box {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: .85rem 1rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .78rem;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .url-box span { color: var(--accent2); }
+
+    .usage-hint {
+      background: rgba(108,99,255,.08);
+      border: 1px solid rgba(108,99,255,.2);
+      border-radius: 9px;
+      padding: .85rem 1rem;
+      font-size: .78rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .usage-hint code {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--accent2);
+      font-size: .76rem;
+    }
+
+    /* ── Back link ──────────────────────────────── */
+    .back-link {
+      display: block;
+      text-align: center;
+      margin-top: 1.5rem;
+      font-size: .78rem;
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .back-link:hover { color: var(--accent2); }
+  </style>
+</head>
+<body>
+
+<div class="brand">
+  <div class="brand-icon">🔑</div>
+  <h1>Odoo Microservice</h1>
+  <p>Internal access — Harit Vikas Technologies</p>
+</div>
+
+<div class="card">
+
+  <!-- ── Login view ── -->
+  <div id="login-view">
+    <label for="password">Admin Password</label>
+    <div class="input-wrap">
+      <input type="password" id="password" placeholder="Enter the admin password…" autocomplete="current-password" onkeydown="if(event.key==='Enter') submit()" />
+      <button class="eye-btn" type="button" onclick="toggleEye()" id="eye-btn" title="Show/hide password">👁</button>
+    </div>
+
+    <div class="error" id="error-msg"></div>
+
+    <button class="btn" id="submit-btn" onclick="submit()">
+      <div class="spinner" id="spinner"></div>
+      <span id="btn-text">Get API Key</span>
+    </button>
+  </div>
+
+  <!-- ── Key reveal view ── -->
+  <div id="key-view">
+    <div class="success-banner">
+      <span>✅</span>
+      <strong>Here's your API key.</strong> Save it — this page doesn't store anything.
+    </div>
+
+    <div class="field-label">API Key (x-api-key header value)</div>
+    <div class="key-box">
+      <div class="key-text" id="key-display"></div>
+      <button class="copy-btn" id="copy-key-btn" onclick="copyKey('key-display','copy-key-btn')">Copy</button>
+    </div>
+
+    <div class="field-label">Service URL</div>
+    <div class="key-box" style="margin-bottom:1.5rem">
+      <div class="key-text" id="url-display"></div>
+      <button class="copy-btn" id="copy-url-btn" onclick="copyKey('url-display','copy-url-btn')">Copy</button>
+    </div>
+
+    <div class="usage-hint">
+      In your other project's <code>.env.local</code> / <code>.env</code>:<br/><br/>
+      <code>ODOO_MS_KEY=&lt;paste the API key above&gt;</code><br/>
+      <code>ODOO_MS_URL=&lt;paste the service URL above&gt;</code><br/><br/>
+      Then call the service <strong>server-side only</strong> — never expose the key in browser code.
+    </div>
+  </div>
+
+</div>
+
+<a class="back-link" href="/">← Back to API docs</a>
+
+<script>
+  async function submit() {
+    const pwd    = document.getElementById('password').value.trim();
+    const errEl  = document.getElementById('error-msg');
+    const btn    = document.getElementById('submit-btn');
+    const spinner = document.getElementById('spinner');
+    const btnText = document.getElementById('btn-text');
+
+    errEl.style.display = 'none';
+
+    if (!pwd) {
+      errEl.textContent = 'Please enter the admin password.';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    btn.disabled = true;
+    spinner.style.display = 'block';
+    btnText.textContent = 'Verifying…';
+
+    try {
+      const res  = await fetch('/admin/key', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: pwd }),
+      });
+      const data = await res.json();
+
+      if (!data.success) throw new Error(data.error || 'Incorrect password.');
+
+      // Show the key view
+      document.getElementById('key-display').textContent  = data.apiKey;
+      document.getElementById('url-display').textContent  = data.serviceUrl;
+      document.getElementById('login-view').style.display = 'none';
+      document.getElementById('key-view').style.display   = 'block';
+
+    } catch (err) {
+      errEl.textContent = err.message;
+      errEl.style.display = 'block';
+    } finally {
+      btn.disabled = false;
+      spinner.style.display = 'none';
+      btnText.textContent = 'Get API Key';
+    }
+  }
+
+  function toggleEye() {
+    const inp = document.getElementById('password');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+  }
+
+  function copyKey(sourceId, btnId) {
+    const text = document.getElementById(sourceId).textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.getElementById(btnId);
+      btn.textContent = 'Copied!';
+      btn.classList.add('ok');
+      setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('ok'); }, 2000);
+    });
+  }
+</script>
+</body>
+</html>
