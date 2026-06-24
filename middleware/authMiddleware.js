@@ -1,36 +1,33 @@
 /**
- * authMiddleware.js
- * Checks that every request to /api/odoo/* carries the correct x-api-key header.
- * The key is set once in the server's .env (API_KEY) and shared with all projects.
+ * authMiddleware.js — validates x-api-key against MongoDB.
+ * Checks: key exists, not revoked, not expired.
  */
+const ApiKey = require('../models/ApiKey');
 
-function requireApiKey(req, res, next) {
-  const provided = req.headers['x-api-key'];
-  const expected = process.env.API_KEY;
-
-  if (!expected) {
-    // Misconfigured server — no API_KEY in .env
-    return res.status(500).json({
-      success: false,
-      error: 'Server misconfiguration: API_KEY is not set in environment variables.',
-    });
+async function requireApiKey(req, res, next) {
+  const key = req.headers['x-api-key'];
+  if (!key) {
+    return res.status(401).json({ success: false, error: 'Missing x-api-key header.' });
   }
 
-  if (!provided) {
-    return res.status(401).json({
-      success: false,
-      error: 'Missing x-api-key header.',
-    });
-  }
+  try {
+    const record = await ApiKey.findOne({ key });
 
-  if (provided !== expected) {
-    return res.status(403).json({
-      success: false,
-      error: 'Invalid API key.',
-    });
-  }
+    if (!record) {
+      return res.status(403).json({ success: false, error: 'Invalid API key.' });
+    }
+    if (record.isRevoked) {
+      return res.status(403).json({ success: false, error: 'This API key has been revoked.' });
+    }
+    if (new Date() > record.expiresAt) {
+      return res.status(403).json({ success: false, error: 'This API key has expired. Please generate a new one.' });
+    }
 
-  next();
+    req.apiKeyRecord = record;
+    next();
+  } catch (err) {
+    res.status(500).json({ success: false, error: 'Key validation error: ' + err.message });
+  }
 }
 
 module.exports = { requireApiKey };

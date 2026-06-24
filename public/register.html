@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Register — Odoo Microservice</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{--bg:#0b0f1a;--s:#111827;--b:#1f2d45;--a:#6c63ff;--a2:#a78bfa;--r:#f87171;--t:#e2e8f0;--m:#64748b;--cb:#0f172a}
+    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--t);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1rem;background-image:radial-gradient(ellipse 80% 50% at 50% -20%,rgba(108,99,255,.18),transparent)}
+    .brand{text-align:center;margin-bottom:2rem}
+    .brand-icon{width:48px;height:48px;background:linear-gradient(135deg,var(--a),var(--a2));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin:0 auto .8rem;box-shadow:0 8px 24px rgba(108,99,255,.35)}
+    .brand h1{font-size:1.3rem;font-weight:700;background:linear-gradient(135deg,#fff 40%,var(--a2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .brand p{font-size:.8rem;color:var(--m);margin-top:.2rem}
+    .card{width:100%;max-width:400px;background:var(--s);border:1px solid var(--b);border-radius:16px;padding:2rem}
+    .card h2{font-size:1.05rem;font-weight:600;margin-bottom:1.5rem}
+    label{display:block;font-size:.72rem;font-weight:600;color:var(--m);letter-spacing:.06em;text-transform:uppercase;margin-bottom:.4rem}
+    .fg{margin-bottom:1.1rem}
+    input{width:100%;background:var(--cb);border:1.5px solid var(--b);border-radius:9px;color:var(--t);font-family:inherit;font-size:.9rem;padding:.75rem 1rem;outline:none;transition:border-color .2s,box-shadow .2s}
+    input:focus{border-color:var(--a);box-shadow:0 0 0 3px rgba(108,99,255,.15)}
+    input::placeholder{color:var(--m);opacity:.5}
+    .btn{width:100%;display:flex;align-items:center;justify-content:center;gap:.5rem;background:linear-gradient(135deg,var(--a),var(--a2));color:#fff;font-family:inherit;font-size:.95rem;font-weight:600;border:none;border-radius:9px;padding:.82rem;cursor:pointer;box-shadow:0 4px 18px rgba(108,99,255,.3);transition:opacity .2s,transform .15s;margin-top:1.4rem}
+    .btn:hover{opacity:.9;transform:translateY(-1px)}.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+    .spinner{width:15px;height:15px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .65s linear infinite;display:none}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .err{display:none;background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.3);color:var(--r);border-radius:8px;padding:.7rem 1rem;font-size:.82rem;margin-bottom:1rem;text-align:center}
+    .hint{font-size:.72rem;color:var(--m);margin-top:.3rem}
+    .foot{margin-top:1.2rem;text-align:center;font-size:.8rem;color:var(--m)}
+    .foot a{color:var(--a2);text-decoration:none}.foot a:hover{text-decoration:underline}
+  </style>
+</head>
+<body>
+<div class="brand">
+  <div class="brand-icon">⚡</div>
+  <h1>Odoo Microservice</h1>
+  <p>Harit Vikas Technologies</p>
+</div>
+<div class="card">
+  <h2>Create an account</h2>
+  <div class="err" id="err"></div>
+  <div class="fg"><label>Full Name</label><input id="name" type="text" placeholder="Your name" autocomplete="name"/></div>
+  <div class="fg"><label>Email</label><input id="email" type="email" placeholder="you@harit-vikas.com" autocomplete="email"/></div>
+  <div class="fg">
+    <label>Password</label>
+    <input id="password" type="password" placeholder="Min 6 characters" autocomplete="new-password" onkeydown="if(event.key==='Enter')submit()"/>
+    <div class="hint">At least 6 characters</div>
+  </div>
+  <button class="btn" id="btn" onclick="submit()">
+    <div class="spinner" id="sp"></div><span id="bt">Create Account</span>
+  </button>
+  <div class="foot">Already have an account? <a href="/login">Sign in</a></div>
+</div>
+<script>
+async function submit(){
+  const name=document.getElementById('name').value.trim();
+  const email=document.getElementById('email').value.trim();
+  const pw=document.getElementById('password').value;
+  const err=document.getElementById('err');
+  const btn=document.getElementById('btn');
+  const sp=document.getElementById('sp');
+  const bt=document.getElementById('bt');
+  err.style.display='none';
+  if(!name||!email||!pw){err.textContent='Please fill in all fields.';err.style.display='block';return;}
+  btn.disabled=true;sp.style.display='block';bt.textContent='Creating…';
+  try{
+    const r=await fetch('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email,password:pw})});
+    const d=await r.json();
+    if(!d.success)throw new Error(d.error);
+    window.location.href='/user';
+  }catch(e){err.textContent=e.message;err.style.display='block';}
+  finally{btn.disabled=false;sp.style.display='none';bt.textContent='Create Account';}
+}
+fetch('/api/auth/me').then(r=>r.json()).then(d=>{if(d.success)window.location.href=d.user.role==='admin'?'/admin':'/user';});
+</script>
+</body></html>

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>My Dashboard — Odoo Microservice</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{--bg:#0b0f1a;--s:#111827;--s2:#1a2236;--b:#1f2d45;--a:#6c63ff;--a2:#a78bfa;--g:#22c55e;--y:#fbbf24;--r:#f87171;--t:#e2e8f0;--m:#64748b;--cb:#0f172a}
+    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--t);min-height:100vh;background-image:radial-gradient(ellipse 70% 40% at 50% -10%,rgba(108,99,255,.14),transparent)}
+    /* Header */
+    header{display:flex;align-items:center;gap:1rem;padding:1rem 2rem;border-bottom:1px solid var(--b);background:rgba(17,24,39,.8);backdrop-filter:blur(8px);position:sticky;top:0;z-index:10}
+    .logo{font-weight:700;font-size:1rem;background:linear-gradient(135deg,#fff 40%,var(--a2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .huser{margin-left:auto;display:flex;align-items:center;gap:.75rem}
+    .avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--a2));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;color:#fff}
+    .hname{font-size:.85rem;color:var(--t)}
+    .btn-sm{background:var(--s2);border:1px solid var(--b);color:var(--m);font-family:inherit;font-size:.78rem;padding:.35rem .8rem;border-radius:7px;cursor:pointer;transition:all .18s}
+    .btn-sm:hover{border-color:var(--r);color:var(--r)}
+    /* Main */
+    main{max-width:900px;margin:0 auto;padding:2rem 1.5rem 5rem}
+    h2{font-size:1.3rem;font-weight:700;margin-bottom:.3rem}
+    .sub{font-size:.82rem;color:var(--m);margin-bottom:2rem}
+    /* Stats */
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:2rem}
+    .stat{background:var(--s);border:1px solid var(--b);border-radius:12px;padding:1.1rem 1.3rem}
+    .stat .label{font-size:.7rem;color:var(--m);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem}
+    .stat .val{font-size:1.6rem;font-weight:700}
+    .stat .val.green{color:var(--g)}.stat .val.yellow{color:var(--y)}.stat .val.purple{color:var(--a2)}
+    /* Generate card */
+    .card{background:var(--s);border:1px solid var(--b);border-radius:14px;padding:1.5rem;margin-bottom:1.5rem}
+    .card-title{font-size:.95rem;font-weight:600;margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
+    .row{display:flex;gap:.75rem;align-items:flex-end}
+    .fg{flex:1}
+    label{display:block;font-size:.72rem;font-weight:600;color:var(--m);letter-spacing:.06em;text-transform:uppercase;margin-bottom:.4rem}
+    input[type=text]{width:100%;background:var(--cb);border:1.5px solid var(--b);border-radius:9px;color:var(--t);font-family:inherit;font-size:.9rem;padding:.72rem 1rem;outline:none;transition:border-color .2s,box-shadow .2s}
+    input[type=text]:focus{border-color:var(--a);box-shadow:0 0 0 3px rgba(108,99,255,.15)}
+    input::placeholder{color:var(--m);opacity:.5}
+    .btn-gen{display:flex;align-items:center;gap:.4rem;background:linear-gradient(135deg,var(--a),var(--a2));color:#fff;font-family:inherit;font-size:.88rem;font-weight:600;border:none;border-radius:9px;padding:.72rem 1.3rem;cursor:pointer;white-space:nowrap;box-shadow:0 4px 16px rgba(108,99,255,.3);transition:opacity .2s,transform .15s}
+    .btn-gen:hover{opacity:.9;transform:translateY(-1px)}.btn-gen:disabled{opacity:.5;cursor:not-allowed;transform:none}
+    .spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .65s linear infinite;display:none}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    /* Key reveal */
+    .key-reveal{display:none;background:rgba(34,197,94,.07);border:1px solid rgba(34,197,94,.25);border-radius:10px;padding:1rem 1.2rem;margin-top:1rem}
+    .key-reveal .warn{font-size:.75rem;color:var(--y);margin-bottom:.7rem;display:flex;align-items:center;gap:.4rem}
+    .key-box{display:flex;align-items:center;gap:.7rem;background:var(--cb);border:1px solid var(--b);border-radius:8px;padding:.7rem .9rem}
+    .key-val{font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--a2);word-break:break-all;flex:1}
+    .copy-btn{background:var(--b);border:1px solid var(--b);color:var(--m);font-family:inherit;font-size:.7rem;font-weight:600;padding:.3rem .65rem;border-radius:6px;cursor:pointer;white-space:nowrap;transition:all .18s}
+    .copy-btn:hover{border-color:var(--a);color:var(--a2)}.copy-btn.ok{border-color:var(--g);color:var(--g)}
+    /* Keys table */
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font-size:.82rem}
+    thead th{text-align:left;font-size:.68rem;font-weight:700;color:var(--m);text-transform:uppercase;letter-spacing:.06em;padding:.65rem 1rem;border-bottom:1px solid var(--b)}
+    tbody tr{border-bottom:1px solid rgba(31,45,69,.6);transition:background .15s}
+    tbody tr:hover{background:rgba(255,255,255,.02)}
+    td{padding:.75rem 1rem;vertical-align:middle}
+    .key-mono{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--a2)}
+    .badge{display:inline-flex;align-items:center;gap:.3rem;font-size:.68rem;font-weight:600;padding:.2rem .6rem;border-radius:999px}
+    .active{background:rgba(34,197,94,.12);color:var(--g)}
+    .revoked{background:rgba(248,113,113,.12);color:var(--r)}
+    .expired{background:rgba(100,116,139,.12);color:var(--m)}
+    .action-btn{background:none;border:1px solid var(--b);color:var(--m);font-family:inherit;font-size:.72rem;padding:.25rem .6rem;border-radius:6px;cursor:pointer;transition:all .18s}
+    .action-btn:hover{border-color:var(--r);color:var(--r)}
+    .empty{text-align:center;padding:2.5rem;color:var(--m);font-size:.85rem}
+    @media(max-width:600px){.stats{grid-template-columns:1fr 1fr}.row{flex-direction:column}}
+  </style>
+</head>
+<body>
+<header>
+  <span class="logo">⚡ Odoo MS</span>
+  <div class="huser">
+    <div class="avatar" id="av"></div>
+    <span class="hname" id="hname"></span>
+    <button class="btn-sm" onclick="logout()">Sign out</button>
+  </div>
+</header>
+<main>
+  <h2>My Dashboard</h2>
+  <p class="sub">Generate API keys to use the Odoo microservice in any of your projects.</p>
+
+  <div class="stats">
+    <div class="stat"><div class="label">Total Keys</div><div class="val purple" id="st-total">—</div></div>
+    <div class="stat"><div class="label">Active Keys</div><div class="val green" id="st-active">—</div></div>
+    <div class="stat"><div class="label">Revoked / Expired</div><div class="val" style="color:var(--r)" id="st-dead">—</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🔑 Generate a New API Key</div>
+    <div class="row">
+      <div class="fg">
+        <label for="lbl">Label (optional)</label>
+        <input type="text" id="lbl" placeholder="e.g. saaya-dashboard, crm-project…" maxlength="60"/>
+      </div>
+      <button class="btn-gen" id="gen-btn" onclick="generateKey()">
+        <div class="spinner" id="gen-sp"></div>
+        <span id="gen-bt">Generate</span>
+      </button>
+    </div>
+    <div class="key-reveal" id="reveal">
+      <div class="warn">⚠️ Copy this key now — it will never be shown again after you leave or refresh.</div>
+      <div class="key-box">
+        <div class="key-val" id="new-key"></div>
+        <button class="copy-btn" id="copy-new" onclick="copyNew()">Copy</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📋 My API Keys</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Label</th><th>Key (masked)</th><th>Status</th><th>Expires</th><th>Created</th><th></th></tr></thead>
+        <tbody id="keys-body"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="background:rgba(108,99,255,.05);border-color:rgba(108,99,255,.2)">
+    <div class="card-title">📖 How to use your key</div>
+    <p style="font-size:.82rem;color:var(--m);margin-bottom:.8rem">In your project's <code style="font-family:'JetBrains Mono',monospace;color:var(--a2)">.env</code> file:</p>
+    <div style="background:var(--cb);border:1px solid var(--b);border-radius:8px;padding:.9rem 1rem;font-family:'JetBrains Mono',monospace;font-size:.78rem;color:#a0c4ff;line-height:1.7">
+      ODOO_MS_KEY=<span style="color:var(--a2)">your_generated_key</span><br>
+      ODOO_MS_URL=<span style="color:var(--g)" id="svc-url"></span>
+    </div>
+    <p style="font-size:.78rem;color:var(--m);margin-top:.8rem">Then in any server-side code: <code style="font-family:'JetBrains Mono',monospace;color:var(--a2)">fetch(ODOO_MS_URL + '/api/odoo/users', { headers: { 'x-api-key': ODOO_MS_KEY } })</code></p>
+  </div>
+</main>
+<script>
+  document.getElementById('svc-url').textContent = window.location.origin;
+  let currentUser = null;
+
+  async function init(){
+    const r = await fetch('/api/auth/me');
+    const d = await r.json();
+    if(!d.success){ window.location.href='/login'; return; }
+    currentUser = d.user;
+    document.getElementById('av').textContent = d.user.name[0].toUpperCase();
+    document.getElementById('hname').textContent = d.user.name;
+    await loadKeys();
+  }
+
+  async function loadKeys(){
+    const r = await fetch('/api/keys');
+    const d = await r.json();
+    if(!d.success) return;
+    const keys = d.data;
+    const total  = keys.length;
+    const active = keys.filter(k=>k.status==='active').length;
+    document.getElementById('st-total').textContent  = total;
+    document.getElementById('st-active').textContent = active;
+    document.getElementById('st-dead').textContent   = total - active;
+    const tbody = document.getElementById('keys-body');
+    if(!keys.length){ tbody.innerHTML='<tr><td colspan="6" class="empty">No keys yet — generate one above!</td></tr>'; return; }
+    tbody.innerHTML = keys.map(k=>`
+      <tr>
+        <td>${k.label||'<span style="color:var(--m)">—</span>'}</td>
+        <td class="key-mono">${k.key}</td>
+        <td><span class="badge ${k.status}">${k.status}</span></td>
+        <td style="color:var(--m);font-size:.78rem">${new Date(k.expiresAt).toLocaleDateString()}</td>
+        <td style="color:var(--m);font-size:.78rem">${new Date(k.createdAt).toLocaleDateString()}</td>
+        <td>${k.status==='active'?`<button class="action-btn" onclick="revoke('${k.id}',this)">Revoke</button>`:'—'}</td>
+      </tr>`).join('');
+  }
+
+  async function generateKey(){
+    const label = document.getElementById('lbl').value.trim();
+    const btn=document.getElementById('gen-btn');
+    const sp=document.getElementById('gen-sp');
+    const bt=document.getElementById('gen-bt');
+    document.getElementById('reveal').style.display='none';
+    btn.disabled=true;sp.style.display='block';bt.textContent='Generating…';
+    try{
+      const r=await fetch('/api/keys',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({label})});
+      const d=await r.json();
+      if(!d.success)throw new Error(d.error);
+      document.getElementById('new-key').textContent = d.data.key;
+      document.getElementById('reveal').style.display='block';
+      document.getElementById('lbl').value='';
+      await loadKeys();
+    }catch(e){alert('Error: '+e.message);}
+    finally{btn.disabled=false;sp.style.display='none';bt.textContent='Generate';}
+  }
+
+  async function revoke(id, btn){
+    if(!confirm('Revoke this key? Any project using it will stop working.')) return;
+    btn.disabled=true;
+    try{
+      const r=await fetch(`/api/keys/${id}`,{method:'DELETE'});
+      const d=await r.json();
+      if(!d.success)throw new Error(d.error);
+      await loadKeys();
+    }catch(e){alert('Error: '+e.message);btn.disabled=false;}
+  }
+
+  function copyNew(){
+    const key=document.getElementById('new-key').textContent;
+    navigator.clipboard.writeText(key).then(()=>{
+      const btn=document.getElementById('copy-new');
+      btn.textContent='Copied!';btn.classList.add('ok');
+      setTimeout(()=>{btn.textContent='Copy';btn.classList.remove('ok');},2000);
+    });
+  }
+
+  async function logout(){
+    await fetch('/api/auth/logout',{method:'POST'});
+    window.location.href='/login';
+  }
+
+  init();
+</script>
+</body></html>

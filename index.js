@@ -1,80 +1,67 @@
 require('dotenv').config();
-const express    = require('express');
-const cors       = require('cors');
-const path       = require('path');
-const odooRoutes = require('./routes/odooRoutes');
-const odoo       = require('./services/odooService');
+const express      = require('express');
+const cors         = require('cors');
+const path         = require('path');
+const cookieParser = require('cookie-parser');
+
+const connectDB    = require('./db/connect');
+const odooRoutes   = require('./routes/odooRoutes');
+const authRoutes   = require('./routes/authRoutes');
+const keyRoutes    = require('./routes/keyRoutes');
+const adminRoutes  = require('./routes/adminRoutes');
+const odoo         = require('./services/odooService');
 
 const app  = express();
 const PORT = process.env.PORT || 3001;
 
-// ── Middleware ────────────────────────────────────────────────────────────────
-app.use(cors());
+// ── Middleware ────────────────────────────────────────────────
+app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
-
-// Serve the frontend docs page
+app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// ── API Routes ────────────────────────────────────────────────────────────────
-app.use('/api/odoo', odooRoutes);
+// ── API Routes ────────────────────────────────────────────────
+app.use('/api/auth',  authRoutes);
+app.use('/api/keys',  keyRoutes);
+app.use('/api/admin', adminRoutes);
+app.use('/api/odoo',  odooRoutes);   // protected by x-api-key (MongoDB)
 
-// Health check (no auth)
-app.get('/health', (req, res) => {
-  res.json({ status: 'ok', uptime: process.uptime(), timestamp: new Date().toISOString() });
-});
+// ── Utility endpoints ─────────────────────────────────────────
+app.get('/health', (req, res) =>
+  res.json({ status: 'ok', uptime: process.uptime(), timestamp: new Date().toISOString() })
+);
 
-// Odoo connection test (no auth — useful for verifying Render config)
 app.get('/ping', async (req, res) => {
   try {
-    const result = await odoo.testConnection();
-    res.json({ success: true, ...result });
+    res.json({ success: true, ...(await odoo.testConnection()) });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
 });
 
-// ── Admin page (serves the HTML) — no auth needed to VIEW the page ────────────
-app.get('/admin', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'admin.html'));
-});
+// ── HTML Pages (Clean URLs) ───────────────────────────────────
+app.get('/login',    (req, res) => res.sendFile(path.join(__dirname, 'public', 'login.html')));
+app.get('/register', (req, res) => res.sendFile(path.join(__dirname, 'public', 'register.html')));
+app.get('/user',     (req, res) => res.sendFile(path.join(__dirname, 'public', 'user.html')));
+app.get('/admin',    (req, res) => res.sendFile(path.join(__dirname, 'public', 'admin.html')));
 
-// POST /admin/key — verifies ADMIN_PASSWORD, returns API_KEY ──────────────────
-app.post('/admin/key', (req, res) => {
-  const { password } = req.body;
-  const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
-
-  if (!ADMIN_PASSWORD) {
-    return res.status(500).json({ success: false, error: 'ADMIN_PASSWORD is not set on the server.' });
-  }
-  if (!password) {
-    return res.status(400).json({ success: false, error: 'password is required.' });
-  }
-  if (password !== ADMIN_PASSWORD) {
-    return res.status(403).json({ success: false, error: 'Wrong password.' });
-  }
-
-  return res.json({
-    success: true,
-    apiKey: process.env.API_KEY,
-    serviceUrl: `${req.protocol}://${req.get('host')}`,
-  });
-});
-
-// ── Fallback ──────────────────────────────────────────────────────────────────
-app.get('/{*path}', (req, res) => {
+// ── Fallback — serve API docs ─────────────────────────────────
+app.use((req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-// ── Start ─────────────────────────────────────────────────────────────────────
-app.listen(PORT, () => {
-  console.log(`\n🟢 Odoo Microservice  →  http://localhost:${PORT}`);
-  console.log(`   Docs page          →  GET  /`);
-  console.log(`   Admin (get key)    →  GET  /admin`);
-  console.log(`   Connection test    →  GET  /ping`);
-  console.log(`   Health             →  GET  /health`);
-  console.log(`   List users         →  GET  /api/odoo/users?limit=10&offset=0`);
-  console.log(`   Get user           →  GET  /api/odoo/users/:id`);
-  console.log(`   Create user        →  POST /api/odoo/users`);
-  console.log(`   Update user        →  PUT  /api/odoo/users/:id`);
-  console.log(`   Delete user        →  DELETE /api/odoo/users/:id\n`);
-});
+// ── Start ─────────────────────────────────────────────────────
+connectDB()
+  .then(() => {
+    app.listen(PORT, () => {
+      console.log(`\n🟢 Odoo Microservice  →  http://localhost:${PORT}`);
+      console.log(`   Docs / login       →  /`);
+      console.log(`   User dashboard     →  /user`);
+      console.log(`   Admin dashboard    →  /admin`);
+      console.log(`   Health             →  /health\n`);
+    });
+  })
+  .catch(err => {
+    console.error('❌ Failed to connect to MongoDB:', err.message);
+    process.exit(1);
+  });

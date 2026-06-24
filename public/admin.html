@@ -1,418 +1,208 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Odoo Microservice — Get API Key</title>
-  <meta name="description" content="Internal access page for Harit Vikas team members to retrieve the Odoo microservice API key." />
-  <meta name="robots" content="noindex, nofollow" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Admin — Odoo Microservice</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --bg:      #0b0f1a;
-      --surface: #111827;
-      --border:  #1f2d45;
-      --accent:  #6c63ff;
-      --accent2: #a78bfa;
-      --green:   #22c55e;
-      --red:     #f87171;
-      --text:    #e2e8f0;
-      --muted:   #64748b;
-      --code-bg: #0f172a;
-    }
-
-    body {
-      font-family: 'Inter', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 2rem 1.5rem;
-      background-image:
-        radial-gradient(ellipse 70% 50% at 50% -10%, rgba(108,99,255,.18), transparent),
-        radial-gradient(ellipse 50% 40% at 90% 110%, rgba(167,139,250,.10), transparent);
-    }
-
-    /* ── Logo / header ──────────────────────────── */
-    .brand {
-      text-align: center;
-      margin-bottom: 2.5rem;
-    }
-
-    .brand-icon {
-      width: 52px; height: 52px;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
-      border-radius: 14px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.5rem;
-      margin: 0 auto 1rem;
-      box-shadow: 0 8px 24px rgba(108,99,255,.35);
-    }
-
-    .brand h1 {
-      font-size: 1.35rem;
-      font-weight: 700;
-      background: linear-gradient(135deg, #fff 40%, var(--accent2));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      margin-bottom: .3rem;
-    }
-
-    .brand p {
-      font-size: .82rem;
-      color: var(--muted);
-    }
-
-    /* ── Card ───────────────────────────────────── */
-    .card {
-      width: 100%;
-      max-width: 420px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 2rem;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .card::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(135deg, rgba(108,99,255,.05) 0%, transparent 55%);
-      pointer-events: none;
-    }
-
-    /* ── Form ───────────────────────────────────── */
-    #login-view, #key-view { transition: opacity .25s; }
-
-    label {
-      display: block;
-      font-size: .75rem;
-      font-weight: 600;
-      color: var(--muted);
-      letter-spacing: .06em;
-      text-transform: uppercase;
-      margin-bottom: .45rem;
-    }
-
-    .input-wrap {
-      position: relative;
-      margin-bottom: 1.4rem;
-    }
-
-    input[type="password"],
-    input[type="text"] {
-      width: 100%;
-      background: var(--code-bg);
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      color: var(--text);
-      font-family: inherit;
-      font-size: .95rem;
-      padding: .8rem 3rem .8rem 1rem;
-      outline: none;
-      transition: border-color .2s, box-shadow .2s;
-    }
-
-    input:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(108,99,255,.15);
-    }
-
-    input::placeholder { color: var(--muted); opacity: .5; }
-
-    .eye-btn {
-      position: absolute;
-      right: .9rem; top: 50%;
-      transform: translateY(-50%);
-      background: none;
-      border: none;
-      color: var(--muted);
-      cursor: pointer;
-      font-size: 1rem;
-      padding: .2rem;
-      line-height: 1;
-    }
-
-    .eye-btn:hover { color: var(--accent2); }
-
-    /* ── Button ─────────────────────────────────── */
-    .btn {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: .5rem;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
-      color: #fff;
-      font-family: inherit;
-      font-size: .95rem;
-      font-weight: 600;
-      border: none;
-      border-radius: 10px;
-      padding: .85rem;
-      cursor: pointer;
-      box-shadow: 0 4px 18px rgba(108,99,255,.35);
-      transition: opacity .2s, transform .15s, box-shadow .2s;
-    }
-
-    .btn:hover   { opacity: .9; transform: translateY(-1px); box-shadow: 0 6px 26px rgba(108,99,255,.45); }
-    .btn:active  { transform: translateY(0); }
-    .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
-
-    .spinner {
-      width: 16px; height: 16px;
-      border: 2px solid rgba(255,255,255,.3);
-      border-top-color: #fff;
-      border-radius: 50%;
-      animation: spin .65s linear infinite;
-      display: none;
-    }
-
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    /* ── Error ──────────────────────────────────── */
-    .error {
-      display: none;
-      background: rgba(248,113,113,.1);
-      border: 1px solid rgba(248,113,113,.3);
-      color: var(--red);
-      border-radius: 9px;
-      padding: .75rem 1rem;
-      font-size: .82rem;
-      margin-bottom: 1.2rem;
-      text-align: center;
-    }
-
-    /* ── Key view ───────────────────────────────── */
-    #key-view { display: none; }
-
-    .success-banner {
-      display: flex;
-      align-items: center;
-      gap: .7rem;
-      background: rgba(34,197,94,.1);
-      border: 1px solid rgba(34,197,94,.25);
-      color: var(--green);
-      border-radius: 10px;
-      padding: .85rem 1rem;
-      font-size: .85rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .field-label {
-      font-size: .72rem;
-      font-weight: 600;
-      color: var(--muted);
-      letter-spacing: .07em;
-      text-transform: uppercase;
-      margin-bottom: .45rem;
-    }
-
-    .key-box {
-      background: var(--code-bg);
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      padding: .85rem 1rem;
-      display: flex;
-      align-items: center;
-      gap: .75rem;
-      margin-bottom: 1.2rem;
-    }
-
-    .key-text {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: .78rem;
-      color: var(--accent2);
-      word-break: break-all;
-      flex: 1;
-    }
-
-    .copy-btn {
-      background: var(--border);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      font-family: inherit;
-      font-size: .72rem;
-      font-weight: 600;
-      padding: .35rem .75rem;
-      border-radius: 6px;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all .18s;
-    }
-
-    .copy-btn:hover { border-color: var(--accent); color: var(--accent2); }
-    .copy-btn.ok    { border-color: var(--green); color: var(--green); }
-
-    .url-box {
-      background: var(--code-bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: .85rem 1rem;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: .78rem;
-      color: var(--muted);
-      margin-bottom: 1.5rem;
-    }
-
-    .url-box span { color: var(--accent2); }
-
-    .usage-hint {
-      background: rgba(108,99,255,.08);
-      border: 1px solid rgba(108,99,255,.2);
-      border-radius: 9px;
-      padding: .85rem 1rem;
-      font-size: .78rem;
-      color: var(--muted);
-      line-height: 1.6;
-    }
-
-    .usage-hint code {
-      font-family: 'JetBrains Mono', monospace;
-      color: var(--accent2);
-      font-size: .76rem;
-    }
-
-    /* ── Back link ──────────────────────────────── */
-    .back-link {
-      display: block;
-      text-align: center;
-      margin-top: 1.5rem;
-      font-size: .78rem;
-      color: var(--muted);
-      text-decoration: none;
-    }
-
-    .back-link:hover { color: var(--accent2); }
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{--bg:#0b0f1a;--s:#111827;--s2:#1a2236;--b:#1f2d45;--a:#6c63ff;--a2:#a78bfa;--g:#22c55e;--y:#fbbf24;--r:#f87171;--t:#e2e8f0;--m:#64748b;--cb:#0f172a}
+    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--t);min-height:100vh;background-image:radial-gradient(ellipse 70% 40% at 50% -10%,rgba(108,99,255,.14),transparent)}
+    header{display:flex;align-items:center;gap:1rem;padding:1rem 2rem;border-bottom:1px solid var(--b);background:rgba(17,24,39,.8);backdrop-filter:blur(8px);position:sticky;top:0;z-index:10}
+    .logo{font-weight:700;font-size:1rem;background:linear-gradient(135deg,#fff 40%,var(--a2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .admin-badge{background:rgba(108,99,255,.15);border:1px solid rgba(108,99,255,.3);color:var(--a2);font-size:.68rem;font-weight:700;padding:.2rem .6rem;border-radius:999px;letter-spacing:.06em;text-transform:uppercase}
+    .huser{margin-left:auto;display:flex;align-items:center;gap:.75rem}
+    .avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--a2));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;color:#fff}
+    .btn-sm{background:var(--s2);border:1px solid var(--b);color:var(--m);font-family:inherit;font-size:.78rem;padding:.35rem .8rem;border-radius:7px;cursor:pointer;transition:all .18s}
+    .btn-sm:hover{border-color:var(--r);color:var(--r)}
+    main{max-width:1100px;margin:0 auto;padding:2rem 1.5rem 5rem}
+    h2{font-size:1.3rem;font-weight:700;margin-bottom:.3rem}
+    .sub{font-size:.82rem;color:var(--m);margin-bottom:2rem}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem}
+    .stat{background:var(--s);border:1px solid var(--b);border-radius:12px;padding:1rem 1.2rem}
+    .stat .label{font-size:.68rem;color:var(--m);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem}
+    .stat .val{font-size:1.5rem;font-weight:700}
+    .card{background:var(--s);border:1px solid var(--b);border-radius:14px;padding:1.5rem;margin-bottom:1.5rem}
+    .card-title{font-size:.95rem;font-weight:600;margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between}
+    .refresh-btn{background:none;border:1px solid var(--b);color:var(--m);font-family:inherit;font-size:.72rem;padding:.3rem .7rem;border-radius:6px;cursor:pointer;transition:all .18s}
+    .refresh-btn:hover{border-color:var(--a);color:var(--a2)}
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font-size:.82rem}
+    thead th{text-align:left;font-size:.68rem;font-weight:700;color:var(--m);text-transform:uppercase;letter-spacing:.06em;padding:.65rem 1rem;border-bottom:1px solid var(--b)}
+    tbody tr{border-bottom:1px solid rgba(31,45,69,.6);transition:background .15s}
+    tbody tr:hover{background:rgba(255,255,255,.02)}
+    td{padding:.75rem 1rem;vertical-align:middle}
+    .key-mono{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--a2)}
+    .badge{display:inline-flex;align-items:center;gap:.3rem;font-size:.66rem;font-weight:600;padding:.18rem .55rem;border-radius:999px}
+    .active{background:rgba(34,197,94,.12);color:var(--g)}
+    .revoked{background:rgba(248,113,113,.12);color:var(--r)}
+    .expired{background:rgba(100,116,139,.12);color:var(--m)}
+    .role-user{background:rgba(96,165,250,.1);color:#60a5fa}
+    .role-admin{background:rgba(108,99,255,.15);color:var(--a2)}
+    .action-btn{background:none;border:1px solid var(--b);color:var(--m);font-family:inherit;font-size:.7rem;padding:.22rem .55rem;border-radius:5px;cursor:pointer;transition:all .18s;margin-right:.35rem}
+    .action-btn:hover{border-color:var(--r);color:var(--r)}
+    .empty{text-align:center;padding:2.5rem;color:var(--m);font-size:.85rem}
+    .tab-bar{display:flex;gap:.5rem;margin-bottom:1rem}
+    .tab{background:var(--s2);border:1.5px solid var(--b);color:var(--m);font-family:inherit;font-size:.78rem;font-weight:600;padding:.38rem .9rem;border-radius:7px;cursor:pointer;transition:all .18s}
+    .tab.active{background:rgba(108,99,255,.15);border-color:var(--a);color:var(--a2)}
+    @media(max-width:700px){.stats{grid-template-columns:1fr 1fr}}
   </style>
 </head>
 <body>
+<header>
+  <span class="logo">⚡ Odoo MS</span>
+  <span class="admin-badge">Admin</span>
+  <div class="huser">
+    <div class="avatar" id="av"></div>
+    <span style="font-size:.85rem" id="hname"></span>
+    <button class="btn-sm" onclick="logout()">Sign out</button>
+  </div>
+</header>
+<main>
+  <h2>Admin Dashboard</h2>
+  <p class="sub">Manage all registered users and their API keys.</p>
 
-<div class="brand">
-  <div class="brand-icon">🔑</div>
-  <h1>Odoo Microservice</h1>
-  <p>Internal access — Harit Vikas Technologies</p>
-</div>
-
-<div class="card">
-
-  <!-- ── Login view ── -->
-  <div id="login-view">
-    <label for="password">Admin Password</label>
-    <div class="input-wrap">
-      <input type="password" id="password" placeholder="Enter the admin password…" autocomplete="current-password" onkeydown="if(event.key==='Enter') submit()" />
-      <button class="eye-btn" type="button" onclick="toggleEye()" id="eye-btn" title="Show/hide password">👁</button>
-    </div>
-
-    <div class="error" id="error-msg"></div>
-
-    <button class="btn" id="submit-btn" onclick="submit()">
-      <div class="spinner" id="spinner"></div>
-      <span id="btn-text">Get API Key</span>
-    </button>
+  <div class="stats">
+    <div class="stat"><div class="label">Total Users</div><div class="val" style="color:var(--a2)" id="st-users">—</div></div>
+    <div class="stat"><div class="label">Total Keys</div><div class="val" style="color:var(--t)"   id="st-total">—</div></div>
+    <div class="stat"><div class="label">Active Keys</div><div class="val" style="color:var(--g)"  id="st-active">—</div></div>
+    <div class="stat"><div class="label">Revoked</div><div class="val" style="color:var(--r)"  id="st-rev">—</div></div>
   </div>
 
-  <!-- ── Key reveal view ── -->
-  <div id="key-view">
-    <div class="success-banner">
-      <span>✅</span>
-      <strong>Here's your API key.</strong> Save it — this page doesn't store anything.
+  <!-- Users table -->
+  <div class="card">
+    <div class="card-title">
+      <span>👥 All Users</span>
+      <button class="refresh-btn" onclick="loadAll()">↻ Refresh</button>
     </div>
-
-    <div class="field-label">API Key (x-api-key header value)</div>
-    <div class="key-box">
-      <div class="key-text" id="key-display"></div>
-      <button class="copy-btn" id="copy-key-btn" onclick="copyKey('key-display','copy-key-btn')">Copy</button>
-    </div>
-
-    <div class="field-label">Service URL</div>
-    <div class="key-box" style="margin-bottom:1.5rem">
-      <div class="key-text" id="url-display"></div>
-      <button class="copy-btn" id="copy-url-btn" onclick="copyKey('url-display','copy-url-btn')">Copy</button>
-    </div>
-
-    <div class="usage-hint">
-      In your other project's <code>.env.local</code> / <code>.env</code>:<br/><br/>
-      <code>ODOO_MS_KEY=&lt;paste the API key above&gt;</code><br/>
-      <code>ODOO_MS_URL=&lt;paste the service URL above&gt;</code><br/><br/>
-      Then call the service <strong>server-side only</strong> — never expose the key in browser code.
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Active Keys</th><th>Total Keys</th><th>Joined</th><th></th></tr></thead>
+        <tbody id="users-body"><tr><td colspan="7" class="empty">Loading…</td></tr></tbody>
+      </table>
     </div>
   </div>
 
-</div>
-
-<a class="back-link" href="/">← Back to API docs</a>
-
+  <!-- Keys table -->
+  <div class="card">
+    <div class="card-title"><span>🔑 All API Keys</span></div>
+    <div class="tab-bar">
+      <button class="tab active" onclick="filterKeys('all',this)">All</button>
+      <button class="tab" onclick="filterKeys('active',this)">Active</button>
+      <button class="tab" onclick="filterKeys('revoked',this)">Revoked</button>
+      <button class="tab" onclick="filterKeys('expired',this)">Expired</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>User</th><th>Label</th><th>Key (masked)</th><th>Status</th><th>Expires</th><th>Created</th><th></th></tr></thead>
+        <tbody id="keys-body"><tr><td colspan="7" class="empty">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</main>
 <script>
-  async function submit() {
-    const pwd    = document.getElementById('password').value.trim();
-    const errEl  = document.getElementById('error-msg');
-    const btn    = document.getElementById('submit-btn');
-    const spinner = document.getElementById('spinner');
-    const btnText = document.getElementById('btn-text');
+  let allKeys = [];
+  let currentAdminId = '';
 
-    errEl.style.display = 'none';
+  async function init(){
+    const r=await fetch('/api/auth/me');
+    const d=await r.json();
+    if(!d.success||d.user.role!=='admin'){ window.location.href='/login'; return; }
+    currentAdminId = d.user.id;
+    document.getElementById('av').textContent = d.user.name[0].toUpperCase();
+    document.getElementById('hname').textContent = d.user.name;
+    await loadAll();
+  }
 
-    if (!pwd) {
-      errEl.textContent = 'Please enter the admin password.';
-      errEl.style.display = 'block';
-      return;
+  async function loadAll(){
+    const [sRes, uRes, kRes] = await Promise.all([
+      fetch('/api/admin/stats'),
+      fetch('/api/admin/users'),
+      fetch('/api/admin/keys'),
+    ]);
+    const stats = (await sRes.json()).data;
+    const users = (await uRes.json()).data;
+    const keys  = (await kRes.json()).data;
+
+    // Stats
+    document.getElementById('st-users').textContent  = stats.totalUsers;
+    document.getElementById('st-total').textContent  = stats.totalKeys;
+    document.getElementById('st-active').textContent = stats.activeKeys;
+    document.getElementById('st-rev').textContent    = stats.revokedKeys;
+
+    // Users table
+    const ub = document.getElementById('users-body');
+    if(!users.length){ ub.innerHTML='<tr><td colspan="7" class="empty">No users yet.</td></tr>'; }
+    else {
+      ub.innerHTML = users.map(u=>`
+        <tr>
+          <td>${u.name}</td>
+          <td style="color:var(--m)">${u.email}</td>
+          <td><span class="badge role-${u.role}">${u.role}</span></td>
+          <td style="color:var(--g);font-weight:600">${u.activeKeys}</td>
+          <td style="color:var(--m)">${u.totalKeys}</td>
+          <td style="color:var(--m);font-size:.78rem">${new Date(u.createdAt).toLocaleDateString()}</td>
+          <td>${u._id!==currentAdminId?`<button class="action-btn" onclick="deleteUser('${u._id}',this)">Delete</button>`:'<span style="color:var(--m);font-size:.72rem">You</span>'}</td>
+        </tr>`).join('');
     }
 
-    btn.disabled = true;
-    spinner.style.display = 'block';
-    btnText.textContent = 'Verifying…';
-
-    try {
-      const res  = await fetch('/admin/key', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password: pwd }),
-      });
-      const data = await res.json();
-
-      if (!data.success) throw new Error(data.error || 'Incorrect password.');
-
-      // Show the key view
-      document.getElementById('key-display').textContent  = data.apiKey;
-      document.getElementById('url-display').textContent  = data.serviceUrl;
-      document.getElementById('login-view').style.display = 'none';
-      document.getElementById('key-view').style.display   = 'block';
-
-    } catch (err) {
-      errEl.textContent = err.message;
-      errEl.style.display = 'block';
-    } finally {
-      btn.disabled = false;
-      spinner.style.display = 'none';
-      btnText.textContent = 'Get API Key';
-    }
+    // Keys table
+    allKeys = keys;
+    renderKeys('all');
   }
 
-  function toggleEye() {
-    const inp = document.getElementById('password');
-    inp.type = inp.type === 'password' ? 'text' : 'password';
+  function renderKeys(filter){
+    const kb   = document.getElementById('keys-body');
+    const data = filter==='all' ? allKeys : allKeys.filter(k=>k.status===filter);
+    if(!data.length){ kb.innerHTML=`<tr><td colspan="7" class="empty">No ${filter==='all'?'':filter+' '}keys.</td></tr>`; return; }
+    kb.innerHTML = data.map(k=>`
+      <tr>
+        <td>
+          <div style="font-size:.82rem">${k.user?.name||'—'}</div>
+          <div style="font-size:.72rem;color:var(--m)">${k.user?.email||''}</div>
+        </td>
+        <td>${k.label||'<span style="color:var(--m)">—</span>'}</td>
+        <td class="key-mono">${k.key}</td>
+        <td><span class="badge ${k.status}">${k.status}</span></td>
+        <td style="color:var(--m);font-size:.78rem">${new Date(k.expiresAt).toLocaleDateString()}</td>
+        <td style="color:var(--m);font-size:.78rem">${new Date(k.createdAt).toLocaleDateString()}</td>
+        <td>${k.status==='active'?`<button class="action-btn" onclick="revokeKey('${k.id}',this)">Revoke</button>`:'—'}</td>
+      </tr>`).join('');
   }
 
-  function copyKey(sourceId, btnId) {
-    const text = document.getElementById(sourceId).textContent;
-    navigator.clipboard.writeText(text).then(() => {
-      const btn = document.getElementById(btnId);
-      btn.textContent = 'Copied!';
-      btn.classList.add('ok');
-      setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('ok'); }, 2000);
-    });
+  function filterKeys(f, btn){
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    btn.classList.add('active');
+    renderKeys(f);
   }
+
+  async function revokeKey(id, btn){
+    if(!confirm('Revoke this API key?')) return;
+    btn.disabled=true;
+    try{
+      const r=await fetch(`/api/admin/keys/${id}`,{method:'DELETE'});
+      const d=await r.json();
+      if(!d.success)throw new Error(d.error);
+      await loadAll();
+    }catch(e){alert('Error: '+e.message);btn.disabled=false;}
+  }
+
+  async function deleteUser(id, btn){
+    if(!confirm('Delete this user AND all their API keys? This cannot be undone.')) return;
+    btn.disabled=true;
+    try{
+      const r=await fetch(`/api/admin/users/${id}`,{method:'DELETE'});
+      const d=await r.json();
+      if(!d.success)throw new Error(d.error);
+      await loadAll();
+    }catch(e){alert('Error: '+e.message);btn.disabled=false;}
+  }
+
+  async function logout(){
+    await fetch('/api/auth/logout',{method:'POST'});
+    window.location.href='/login';
+  }
+
+  init();
 </script>
-</body>
-</html>
+</body></html>
